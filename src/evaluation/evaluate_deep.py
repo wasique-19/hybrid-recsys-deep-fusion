@@ -17,6 +17,7 @@ def main():
     ap.add_argument("--models", nargs="+",
                     default=["mf", "ncf", "content", "fusion_attention"])
     ap.add_argument("--seeds", nargs="+", type=int, default=[42, 43, 44])
+    ap.add_argument("--out", default="evaluation_metrics_deep.csv")
     args = ap.parse_args()
 
     u2i, i2i = build_index()
@@ -61,7 +62,7 @@ def main():
         rows.append(row)
 
     out = pd.DataFrame(rows)
-    out.to_csv(METRICS / "evaluation_metrics_deep.csv", index=False)
+    out.to_csv(METRICS / args.out, index=False)
     show = ["model", "RMSE", "RMSE_std", "MAE", f"NDCG@{K}", f"NDCG@{K}_std"]
     print(out[show].round(4).to_string(index=False))
     print("Saved evaluation_metrics_deep.csv (+ per_user_*.csv, rating_errors_*.csv)")

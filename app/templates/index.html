@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hybrid Movie Recommender</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header>
+  <h1>Hybrid Movie Recommender</h1>
+  <p>Collaborative + content embeddings fused with attention (MovieLens 100K)</p>
+</header>
+
+<nav>
+  <button class="tab active" data-tab="user">Existing user</button>
+  <button class="tab" data-tab="new">New user</button>
+  <button class="tab" data-tab="movie">Explore a movie</button>
+</nav>
+
+<main>
+  <section id="tab-user" class="panel">
+    <h2>Personalized recommendations</h2>
+    <p class="hint">Pick a MovieLens user (1 to 943). The trained model ranks movies that user has not rated.</p>
+    <div class="row">
+      <input id="user-id" type="number" min="1" max="943" value="1" aria-label="User id">
+      <button id="user-go" class="primary">Recommend</button>
+    </div>
+  </section>
+
+  <section id="tab-new" class="panel hidden">
+    <h2>I'm new here</h2>
+    <p class="hint">The model has no history for you. Pick 3 or more movies you like and we match their content (cold-start, not personalized by the model).</p>
+    <input id="new-search" type="search" placeholder="Search a movie title..." aria-label="Search movies">
+    <div id="new-results" class="suggestions"></div>
+    <div id="picks" class="chips"></div>
+    <button id="new-go" class="primary" disabled>Get recommendations</button>
+  </section>
+
+  <section id="tab-movie" class="panel hidden">
+    <h2>Similar movies and rating prediction</h2>
+    <p class="hint">Similar movies are found by content only (not personalized).</p>
+    <input id="movie-search" type="search" placeholder="Search a movie title..." aria-label="Search movies">
+    <div id="movie-results" class="suggestions"></div>
+    <div id="predict-box" class="row hidden">
+      <span id="predict-title"></span>
+      <input id="predict-user" type="number" min="1" max="943" value="1" aria-label="User id for prediction">
+      <button id="predict-go">Predict this user's rating</button>
+      <strong id="predict-out"></strong>
+    </div>
+  </section>
+
+  <p id="status" role="status"></p>
+  <p id="note" class="note"></p>
+  <div id="cards" class="grid"></div>
+</main>
+
+<footer>Posters are not available offline, so colored tiles are shown. Scores come from models trained on MovieLens 100K.</footer>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "ranking_arch": "fusion_attention",
+  "ranking_model": "bpr_fusion_attention_seed42.pt",
+  "rating_arch": "fusion_attention",
+  "rating_model": "fusion_attention_seed42.pt"
+}
