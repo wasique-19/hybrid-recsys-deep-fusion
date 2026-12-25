@@ -1,0 +1,6 @@
+model,RMSE,MAE,Precision@10,Recall@10,NDCG@10
+Popularity,,,0.0446,0.062,0.0601
+Bias (mu+bu+bi),0.9478,0.7526,,,
+Content-TFIDF,1.0418,0.8255,0.0101,0.0186,0.0158
+Item-kNN CF (k=40),0.9411,0.7335,0.1128,0.1972,0.1912
+"Weighted Hybrid (a_rank=1.0, a_rate=0.75)",0.9436,0.7388,0.1128,0.1972,0.1912

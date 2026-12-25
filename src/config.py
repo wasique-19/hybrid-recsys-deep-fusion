@@ -7,3 +7,4 @@ METRICS = ROOT / "reports" / "metrics"
 SEED = 42
 K = 10
 REL_THRESHOLD = 4.0
+MODELS = ROOT / "models"
