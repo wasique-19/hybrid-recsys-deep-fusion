@@ -1,0 +1,10 @@
+grouped_by,group,n,alpha_cf,alpha_content
+item_train_ratings,0,22,0.70939296,0.29060706
+item_train_ratings,1-5,133,0.7074573,0.29254267
+item_train_ratings,6-20,520,0.68875617,0.31124386
+item_train_ratings,21-50,1356,0.67358786,0.32641217
+item_train_ratings,51+,7565,0.65540594,0.34459406
+user_train_ratings,<=20,274,0.65986836,0.3401317
+user_train_ratings,21-50,1156,0.6548837,0.3451163
+user_train_ratings,51-100,1693,0.6586975,0.34130254
+user_train_ratings,101+,6473,0.6621904,0.33780962

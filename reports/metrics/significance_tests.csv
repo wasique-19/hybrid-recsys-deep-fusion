@@ -1,0 +1,12 @@
+comparison,metric,n_pairs,mean_diff(proposed-other),p_value
+fusion_attention vs Popularity,NDCG@10 (per user),891,-0.020513374975467645,4.534456864096853e-26
+fusion_attention vs Content-TFIDF,NDCG@10 (per user),891,0.023714706409428,2.1326687092596568e-11
+fusion_attention vs ItemKNN_CF,NDCG@10 (per user),891,-0.15168470799285097,4.502908319849156e-78
+fusion_attention vs mf,NDCG@10 (per user),891,-0.03559762702250519,1.4408130970961066e-19
+fusion_attention vs ncf,NDCG@10 (per user),891,0.015163196813144415,8.974976541157107e-14
+fusion_attention vs content-deep,NDCG@10 (per user),891,-0.01310430189156657,9.943351461081168e-05
+fusion_attention vs Bias,squared error (per rating),9596,-0.03156147134950758,1.8527732839589852e-22
+fusion_attention vs ItemKNN_CF,squared error (per rating),9596,-0.0188830658283054,0.317752109557896
+fusion_attention vs mf,squared error (per rating),9596,-0.010281211313870057,0.2789886827487067
+fusion_attention vs ncf,squared error (per rating),9596,0.010270494226985278,0.005624379768440717
+fusion_attention vs content,squared error (per rating),9596,0.02795546400864815,3.75839052752963e-06
