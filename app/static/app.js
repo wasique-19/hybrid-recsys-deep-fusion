@@ -32,7 +32,8 @@ function renderCards(list, note) {
     const poster = document.createElement("div");
     poster.className = "poster";
     poster.style.background = colorFor(m.genres[0] || m.title);
-    poster.textContent = m.title.replace(/[^A-Za-z0-9 ]/g, "").split(" ").slice(0, 2)
+    poster.textContent = m.title.replace(/[^A-Za-z0-9 ]/g, "").split(" ")
+      .filter((w) => !/^(the|a|an)$/i.test(w)).slice(0, 2)
       .map((w) => w[0] || "").join("").toUpperCase() || "?";
     const info = document.createElement("div");
     info.className = "info";

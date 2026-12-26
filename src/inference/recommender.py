@@ -1,4 +1,5 @@
 import json
+import re
 import numpy as np
 import pandas as pd
 import torch
@@ -11,6 +12,13 @@ DEFAULT_CONFIG = {
     "ranking_arch": "fusion_attention", "ranking_model": "fusion_attention_seed42.pt",
     "rating_arch": "fusion_attention", "rating_model": "fusion_attention_seed42.pt",
 }
+_ARTICLE = re.compile(r"^(.*), (The|A|An)$")
+
+
+def display_title(title):
+    """MovieLens stores 'Usual Suspects, The'; show it as 'The Usual Suspects'."""
+    m = _ARTICLE.match(title)
+    return f"{m.group(2)} {m.group(1)}" if m else title
 
 
 class Recommender:
@@ -63,7 +71,7 @@ class Recommender:
     def card(self, movie_id, score=None, reason=""):
         r = self.movies.iloc[self.row[movie_id]]
         year = None if pd.isna(r.year) else int(r.year)
-        return {"movieId": int(movie_id), "title": r.clean_title, "year": year,
+        return {"movieId": int(movie_id), "title": display_title(r.clean_title), "year": year,
                 "genres": [g for g in r.genres.split("|") if g],
                 "score": None if score is None else round(float(score), 3),
                 "reason": reason}
