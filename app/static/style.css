@@ -26,3 +26,10 @@ input[type=search] { width:100%; } input[type=number] { width:110px; }
 .score { color:var(--accent); font-weight:600; font-size:.9rem; } .why { color:var(--muted); font-size:.78rem; margin:4px 0 0; }
 footer { color:var(--muted); font-size:.8rem; padding-bottom:24px; }
 @media (max-width: 480px) { h1 { font-size:1.3rem; } .grid { grid-template-columns: repeat(2, 1fr); } }
+.poster img { width:100%; height:100%; object-fit:cover; display:block; }
+.plot { color:var(--text); font-size:.8rem; margin:6px 0 0; opacity:.85; }
+.picks { display:flex; flex-direction:column; gap:6px; margin:8px 0; }
+.pick-row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; background:#141b2b; border-radius:8px; padding:6px 8px; }
+.pick-row span { flex:1; min-width:140px; }
+select { font: inherit; border-radius:8px; border:1px solid #2c3652; background:var(--card); color:var(--text); padding:6px; }
+.poster { height:240px; } @media (max-width: 480px) { .poster { height:190px; } }

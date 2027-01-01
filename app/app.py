@@ -46,7 +46,8 @@ def health():
     rec = get_rec()
     return jsonify({"status": "ok", "users": len(rec.u2i), "movies": len(rec.ids),
                     "ranking_model": rec.cfg["ranking_model"],
-                    "rating_model": rec.cfg["rating_model"]})
+                    "rating_model": rec.cfg["rating_model"],
+                    "v2_hybrid": rec.v2 is not None, "posters": rec.has_posters})
 
 
 @app.get("/api/search")
@@ -81,7 +82,7 @@ def recommend_user(user_id):
     if not rec.has_user(user_id):
         return err(f"User {user_id} not found. Valid MovieLens users are 1 to {len(rec.u2i)}.", 404)
     return jsonify({"mode": "personalized",
-                    "note": f"Personalized Top-{k} for MovieLens user {user_id} from the trained fusion model.",
+                    "note": f"Personalized Top-{k} for MovieLens user {user_id} from the trained model.",
                     "results": rec.recommend_user(user_id, k)})
 
 
@@ -118,6 +119,33 @@ def predict():
         return err(f"Movie {movie_id} not found.", 404)
     return jsonify({"user_id": user_id, "movie": rec.card(movie_id),
                     "predicted_rating": round(rec.predict_rating(user_id, movie_id), 2)})
+
+
+@app.post("/api/recommend/new-rated")
+def recommend_new_rated():
+    rec = get_rec()
+    body = request.get_json(silent=True) or {}
+    items = body.get("ratings")
+    ok = isinstance(items, list) and all(
+        isinstance(x, dict) and isinstance(x.get("movieId"), int)
+        and isinstance(x.get("rating"), int) and 1 <= x["rating"] <= 5 for x in items)
+    if not ok:
+        return err('Send JSON like {"ratings": [{"movieId": 1, "rating": 5}, ...]} '
+                   "with whole-number ratings from 1 to 5.", 400)
+    ratings = list({x["movieId"]: x["rating"] for x in items}.items())
+    if not 3 <= len(ratings) <= 20:
+        return err("Rate between 3 and 20 different movies.", 400)
+    bad = [m for m, _ in ratings if not rec.has_movie(m)]
+    if bad:
+        return err(f"Unknown movie ids: {bad}", 404)
+    if not any(r >= 4 for _, r in ratings):
+        return err("Give at least one movie 4 or 5 stars so we know what you like.", 400)
+    mode, results = rec.recommend_new_rated(ratings, 10)
+    note = ("Learned from your ratings: the trained model fitted a taste vector for you "
+            "(a new-user fold-in)." if mode == "fold-in" else
+            "New-user cold start: matched to the content of the movies you liked. "
+            "The model has no rating history for you, so this is not personalized by it.")
+    return jsonify({"mode": mode, "note": note, "results": results})
 
 
 if __name__ == "__main__":

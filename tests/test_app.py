@@ -72,3 +72,31 @@ def test_predict_rating_range(client):
     assert r.status_code == 200 and 1 <= r.json["predicted_rating"] <= 5
     assert client.get("/api/predict?user_id=1").status_code == 400
     assert client.get("/api/predict?user_id=999999&movie_id=1").status_code == 404
+
+
+def test_new_user_rated(client):
+    ids = [int(m) for m in get_rec().ids[:3]]
+    body = {"ratings": [{"movieId": ids[0], "rating": 5}, {"movieId": ids[1], "rating": 4},
+                        {"movieId": ids[2], "rating": 2}]}
+    r = client.post("/api/recommend/new-rated", json=body)
+    assert r.status_code == 200 and r.json["mode"] in ("fold-in", "cold-start")
+    got = [m["movieId"] for m in r.json["results"]]
+    assert len(got) == 10 and not set(got) & set(ids)
+
+
+def test_new_user_rated_validation(client):
+    ids = [int(m) for m in get_rec().ids[:3]]
+    low = {"ratings": [{"movieId": m, "rating": 2} for m in ids]}
+    assert client.post("/api/recommend/new-rated", json=low).status_code == 400
+    assert client.post("/api/recommend/new-rated",
+                       json={"ratings": [{"movieId": ids[0], "rating": 5}]}).status_code == 400
+    bad_star = {"ratings": [{"movieId": m, "rating": 9} for m in ids]}
+    assert client.post("/api/recommend/new-rated", json=bad_star).status_code == 400
+    unknown = {"ratings": [{"movieId": ids[0], "rating": 5}, {"movieId": ids[1], "rating": 5},
+                           {"movieId": 99999, "rating": 5}]}
+    assert client.post("/api/recommend/new-rated", json=unknown).status_code == 404
+
+
+def test_cards_have_poster_fields(client):
+    first = client.get("/api/popular").json["results"][0]
+    assert "poster_url" in first and "overview" in first

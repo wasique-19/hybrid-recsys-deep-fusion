@@ -1,0 +1,1 @@
+{"cfg": {"backbone": "lightgcn", "dim": 64, "layers": 2, "fusion": "average", "content": "v1", "dropout": 0.2}, "fit": {"epochs": 2, "reg": 0.0001, "batch": 2048, "n_neg": 1}}

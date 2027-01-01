@@ -2,5 +2,7 @@
   "ranking_arch": "fusion_attention",
   "ranking_model": "bpr_fusion_attention_seed42.pt",
   "rating_arch": "fusion_attention",
-  "rating_model": "fusion_attention_seed42.pt"
+  "rating_model": "fusion_attention_seed42.pt",
+  "v2_export": "v2_app_export.npz",
+  "v2_model_tag": "mf_seed42"
 }

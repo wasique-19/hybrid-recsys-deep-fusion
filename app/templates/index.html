@@ -9,7 +9,7 @@
 <body>
 <header>
   <h1>Hybrid Movie Recommender</h1>
-  <p>Collaborative + content embeddings fused with attention (MovieLens 100K)</p>
+  <p>Recommender research demo on MovieLens 100K: BPR-trained model, content similarity and new-user onboarding</p>
 </header>
 
 <nav>
@@ -30,10 +30,10 @@
 
   <section id="tab-new" class="panel hidden">
     <h2>I'm new here</h2>
-    <p class="hint">The model has no history for you. Pick 3 or more movies you like and we match their content (cold-start, not personalized by the model).</p>
+    <p class="hint">The model has no history for you. Search and rate 3 or more movies (give at least one 4 or 5 stars). Your ratings are used to learn your taste.</p>
     <input id="new-search" type="search" placeholder="Search a movie title..." aria-label="Search movies">
     <div id="new-results" class="suggestions"></div>
-    <div id="picks" class="chips"></div>
+    <div id="picks" class="picks"></div>
     <button id="new-go" class="primary" disabled>Get recommendations</button>
   </section>
 
@@ -55,7 +55,7 @@
   <div id="cards" class="grid"></div>
 </main>
 
-<footer>Posters are not available offline, so colored tiles are shown. Scores come from models trained on MovieLens 100K.</footer>
+<footer>Movie plots and posters are provided by TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB. Scores come from models trained on MovieLens 100K. (Check TMDB's terms for the logo requirement before you publish the app publicly.)</footer>
 <script src="{{ url_for('static', filename='app.js') }}"></script>
 </body>
 </html>

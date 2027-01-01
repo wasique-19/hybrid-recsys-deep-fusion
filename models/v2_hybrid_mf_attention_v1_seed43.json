@@ -1,0 +1,1 @@
+{"cfg": {"backbone": "mf", "dim": 128, "fusion": "attention", "content": "v1", "dropout": 0.2}, "fit": {"epochs": 150, "reg": 0.01, "n_neg": 4}}

@@ -1,5 +1,5 @@
 const $ = (id) => document.getElementById(id);
-const picks = new Map();           // movieId -> title (new-user picks)
+const picks = new Map();           // movieId -> {title, rating}  (new-user ratings)
 let selectedMovie = null;
 
 function setStatus(text, isError = false) {
@@ -21,6 +21,31 @@ function colorFor(text) {
   return `linear-gradient(135deg, hsl(${h},55%,38%), hsl(${(h + 40) % 360},55%,28%))`;
 }
 
+function initials(title) {
+  return title.replace(/[^A-Za-z0-9 ]/g, "").split(" ")
+    .filter((w) => !/^(the|a|an)$/i.test(w)).slice(0, 2)
+    .map((w) => w[0] || "").join("").toUpperCase() || "?";
+}
+
+function makePoster(m) {
+  const poster = document.createElement("div");
+  poster.className = "poster";
+  poster.style.background = colorFor(m.genres[0] || m.title);
+  const tile = document.createElement("span");       // colored tile with initials (fallback)
+  tile.textContent = initials(m.title);
+  poster.appendChild(tile);
+  if (m.poster_url) {
+    const img = document.createElement("img");
+    img.alt = `Poster of ${m.title}`;
+    img.style.display = "none";                      // shown only after it has loaded
+    img.addEventListener("load", () => { tile.remove(); img.style.display = "block"; });
+    img.addEventListener("error", () => img.remove());   // tile stays if the poster cannot load
+    poster.appendChild(img);                         // attach first, then start loading
+    img.src = m.poster_url;
+  }
+  return poster;
+}
+
 function renderCards(list, note) {
   $("note").textContent = note || "";
   const box = $("cards");
@@ -29,12 +54,6 @@ function renderCards(list, note) {
   for (const m of list) {
     const card = document.createElement("div");
     card.className = "card";
-    const poster = document.createElement("div");
-    poster.className = "poster";
-    poster.style.background = colorFor(m.genres[0] || m.title);
-    poster.textContent = m.title.replace(/[^A-Za-z0-9 ]/g, "").split(" ")
-      .filter((w) => !/^(the|a|an)$/i.test(w)).slice(0, 2)
-      .map((w) => w[0] || "").join("").toUpperCase() || "?";
     const info = document.createElement("div");
     info.className = "info";
     const add = (cls, text) => {
@@ -44,8 +63,9 @@ function renderCards(list, note) {
     add("title", m.title);
     add("meta", [m.year ?? "year n/a", m.genres.join(", ") || "genre n/a"].join(" - "));
     if (m.score !== null) add("score", `score ${m.score}`);
+    if (m.overview) add("plot", m.overview);
     if (m.reason) add("why", m.reason);
-    card.append(poster, info);
+    card.append(makePoster(m), info);
     box.appendChild(card);
   }
 }
@@ -96,28 +116,47 @@ function bindSearch(inputId, outId, onPick) {
   });
 }
 
-// ---- new user ----
+// ---- new user: rate a few movies ----
 function drawPicks() {
   $("picks").replaceChildren();
-  for (const [id, title] of picks) {
-    const c = document.createElement("span");
-    c.className = "chip"; c.textContent = `${title} x`;
-    c.title = "Click to remove";
-    c.addEventListener("click", () => { picks.delete(id); drawPicks(); });
-    $("picks").appendChild(c);
+  for (const [id, p] of picks) {
+    const row = document.createElement("div");
+    row.className = "pick-row";
+    const name = document.createElement("span");
+    name.textContent = p.title;
+    const sel = document.createElement("select");
+    sel.setAttribute("aria-label", `Your rating for ${p.title}`);
+    for (let s = 5; s >= 1; s--) {
+      const o = document.createElement("option");
+      o.value = s; o.textContent = `${s} star${s > 1 ? "s" : ""}`;
+      if (s === p.rating) o.selected = true;
+      sel.appendChild(o);
+    }
+    sel.addEventListener("change", () => { p.rating = parseInt(sel.value, 10); updateGo(); });
+    const rm = document.createElement("button");
+    rm.textContent = "Remove";
+    rm.addEventListener("click", () => { picks.delete(id); drawPicks(); });
+    row.append(name, sel, rm);
+    $("picks").appendChild(row);
   }
-  $("new-go").disabled = picks.size < 3;
-  $("new-go").textContent = picks.size < 3
-    ? `Pick ${3 - picks.size} more` : "Get recommendations";
+  updateGo();
+}
+function updateGo() {
+  const n = picks.size;
+  const liked = [...picks.values()].some((p) => p.rating >= 4);
+  $("new-go").disabled = n < 3 || !liked;
+  $("new-go").textContent = n < 3 ? `Rate ${3 - n} more`
+    : !liked ? "Give at least one 4-5 star rating" : "Get recommendations";
 }
 bindSearch("new-search", "new-results", (m) => {
-  if (picks.size < 20) picks.set(m.movieId, m.title);
+  if (picks.size < 20 && !picks.has(m.movieId)) picks.set(m.movieId, { title: m.title, rating: 5 });
   drawPicks();
 });
 $("new-go").addEventListener("click", () => run(async () => {
-  const d = await api("/api/recommend/new", {
+  const ratings = [...picks.entries()].map(([id, p]) => ({ movieId: id, rating: p.rating }));
+  const d = await api("/api/recommend/new-rated", {
     method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ liked: [...picks.keys()] }),
+    body: JSON.stringify({ ratings }),
   });
   renderCards(d.results, d.note);
 }));
@@ -142,6 +181,7 @@ $("predict-go").addEventListener("click", async () => {
 });
 
 // ---- start: show popular movies ----
+drawPicks();
 run(async () => {
   const d = await api("/api/popular");
   renderCards(d.results, "Popular with MovieLens users (not personalized).");
